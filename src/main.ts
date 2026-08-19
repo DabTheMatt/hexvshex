@@ -40,7 +40,7 @@ const center = hexToWorld(mapCenter(map), HEX_SIZE);
 const renderer = new WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = false;
 renderer.shadowMap.type = PCFSoftShadowMap;
 renderer.setClearColor(new Color(visualTheme.world.sky));
 
@@ -52,12 +52,19 @@ const camera = new PerspectiveCamera(45, window.innerWidth / window.innerHeight,
 const tactical = createTacticalCamera(center);
 tactical.apply(camera);
 
-addLighting(scene);
+const lighting = addLighting(scene);
+
+function applyRenderMode(mode: RenderMode): void {
+  const detailed = mode === "DETAILED";
+  renderer.shadowMap.enabled = detailed;
+  lighting.setShadows(detailed);
+}
 
 const world = new Group();
 scene.add(world);
 
 let renderMode: RenderMode = "SIMPLE";
+applyRenderMode(renderMode);
 let terrainView = createTerrainView(world, map, renderMode);
 let disposeUnits = createUnitView(world, map, units, renderMode);
 const overlay = createHexOverlay(world);
@@ -69,6 +76,7 @@ const hud = mountHud(
   hudHost,
   (mode) => {
     renderMode = mode;
+    applyRenderMode(renderMode);
     terrainView.dispose();
     disposeUnits();
     terrainView = createTerrainView(world, map, renderMode);

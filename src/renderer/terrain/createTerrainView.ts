@@ -48,8 +48,8 @@ function terrainTopColor(cell: HexCell): Color {
       color.set(t.swamp);
       break;
     case "WATER":
-      color.set(t.water);
-      break;
+      color.set(t.water).lerp(new Color(t.ford), u * 0.08);
+      return color;
     case "FORD":
       color.set(t.ford);
       break;
@@ -65,8 +65,26 @@ function shadeWall(base: Color, edge: number): Color {
   return base.clone().offsetHSL(0, 0, wrap * 0.06);
 }
 
-function rimFromTop(top: Color): Color {
-  return top.clone().lerp(new Color(visualTheme.terrain.earth), 0.28).offsetHSL(0, 0, -0.035);
+function rimFromTop(cell: HexCell, top: Color): Color {
+  if (cell.terrain === "WATER") {
+    return top.clone().offsetHSL(0, 0.02, -0.03);
+  }
+  if (cell.terrain === "FORD") {
+    return top.clone().offsetHSL(0, 0, -0.02);
+  }
+  return top.clone().lerp(new Color(visualTheme.terrain.earth), 0.22).offsetHSL(0, 0, -0.03);
+}
+
+function wallColor(cell: HexCell, edge: number, drop: number): Color {
+  if (cell.terrain === "WATER") {
+    return shadeWall(new Color(visualTheme.terrain.water), edge);
+  }
+  if (cell.terrain === "FORD") {
+    return shadeWall(new Color(visualTheme.terrain.ford), edge);
+  }
+  const earth = new Color(visualTheme.terrain.earth);
+  const rock = new Color(visualTheme.terrain.rock);
+  return shadeWall(drop > ELEVATION_STEP * 1.5 ? rock : earth, edge);
 }
 
 function pushTri(
@@ -102,18 +120,18 @@ function buildTerrainGeometry(map: BattleMap): { tops: BufferGeometry; walls: Bu
   const topCol: number[] = [];
   const wallPos: number[] = [];
   const wallCol: number[] = [];
-  const innerSize = HEX_SIZE * 0.94;
-  const outerSize = HEX_SIZE * 1.03;
   const rimDrop = 0.006;
-  const earth = new Color(visualTheme.terrain.earth);
-  const rock = new Color(visualTheme.terrain.rock);
+  const mapSkirt = 0.016;
 
   for (const cell of map.cells.values()) {
     const { x, z } = hexToWorld(cell.coord, HEX_SIZE);
     const topY = surfaceY(cell);
     const rimY = topY - rimDrop;
+    const wet = cell.terrain === "WATER" || cell.terrain === "FORD";
+    const innerSize = HEX_SIZE * (wet ? 0.99 : 0.94);
+    const outerSize = HEX_SIZE * (wet ? 1.005 : 1.03);
     const top = terrainTopColor(cell);
-    const rim = rimFromTop(top);
+    const rim = rimFromTop(cell, top);
     const inner = Array.from({ length: 6 }, (_, i) => hexCorner(x, z, innerSize, i));
     const outer = Array.from({ length: 6 }, (_, i) => hexCorner(x, z, outerSize, i));
 
@@ -132,15 +150,24 @@ function buildTerrainGeometry(map: BattleMap): { tops: BufferGeometry; walls: Bu
       pushTri(topPos, topCol, ia.x, topY, ia.z, ob.x, rimY, ob.z, oa.x, rimY, oa.z, rim);
 
       const neighbor = mapCell(map, hexNeighborOnEdge(cell.coord, i));
-      const neighborTop = neighbor ? surfaceY(neighbor) : 0;
+      const neighborTop = neighbor ? surfaceY(neighbor) : rimY - mapSkirt;
       const drop = rimY - neighborTop;
-      if (neighbor && drop < 0.05) {
+      if (drop < 0.015) {
         continue;
       }
-      const bottomY = neighbor ? neighborTop : 0;
-      const wall = shadeWall(drop > ELEVATION_STEP * 1.5 ? rock : earth, i);
-      pushTri(wallPos, wallCol, oa.x, rimY, oa.z, ob.x, rimY, ob.z, oa.x, bottomY, oa.z, wall);
-      pushTri(wallPos, wallCol, ob.x, rimY, ob.z, ob.x, bottomY, ob.z, oa.x, bottomY, oa.z, wall);
+      const wetNeighbor =
+        neighbor !== undefined &&
+        (neighbor.terrain === "WATER" || neighbor.terrain === "FORD") &&
+        cell.terrain !== "WATER" &&
+        cell.terrain !== "FORD";
+      const wa = wetNeighbor ? ia : oa;
+      const wb = wetNeighbor ? ib : ob;
+      const bottomY = neighbor ? neighborTop : rimY - mapSkirt;
+      const wall = wetNeighbor
+        ? shadeWall(new Color(visualTheme.terrain.water).lerp(new Color(visualTheme.terrain.earth), 0.28), i)
+        : wallColor(cell, i, drop);
+      pushTri(wallPos, wallCol, wa.x, rimY, wa.z, wb.x, rimY, wb.z, wa.x, bottomY, wa.z, wall);
+      pushTri(wallPos, wallCol, wb.x, rimY, wb.z, wb.x, bottomY, wb.z, wa.x, bottomY, wa.z, wall);
     }
   }
 
@@ -162,19 +189,17 @@ function addTrees(
   const dummy = new Object3D();
 
   const trunks = new InstancedMesh(
-    new CylinderGeometry(0.05, 0.07, 0.22, 5),
+    new CylinderGeometry(0.045, 0.06, 0.2, 5),
     matte(visualTheme.materials.woodDark),
     count,
   );
-  const canopies = new InstancedMesh(
-    new ConeGeometry(0.22, 0.48, 6),
-    matte(visualTheme.terrain.forestDark),
-    count,
-  );
-  trunks.castShadow = true;
-  canopies.castShadow = true;
-  trunks.receiveShadow = true;
-  canopies.receiveShadow = true;
+  const low = new InstancedMesh(new ConeGeometry(0.2, 0.22, 6), matte(visualTheme.terrain.forestDark), count);
+  const mid = new InstancedMesh(new ConeGeometry(0.16, 0.2, 6), matte(visualTheme.terrain.forest), count);
+  const top = new InstancedMesh(new ConeGeometry(0.11, 0.18, 6), matte(visualTheme.terrain.forestDark), count);
+  for (const mesh of [trunks, low, mid, top]) {
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+  }
 
   let i = 0;
   for (const cell of forestCells) {
@@ -185,20 +210,27 @@ function addTrees(
       const radius = (0.12 + treeSeed(cell, t + 9) * 0.32) * (perHex === 1 ? 0.35 : 1);
       const tx = x + Math.cos(angle) * radius;
       const tz = z + Math.sin(angle) * radius;
-      dummy.position.set(tx, y + 0.11, tz);
+      const s = 0.85 + treeSeed(cell, t + 2) * 0.4;
       dummy.rotation.set(0, treeSeed(cell, t + 4) * Math.PI, 0);
-      dummy.scale.setScalar(0.85 + treeSeed(cell, t + 2) * 0.4);
+      dummy.scale.setScalar(s);
+      dummy.position.set(tx, y + 0.1, tz);
       dummy.updateMatrix();
       trunks.setMatrixAt(i, dummy.matrix);
+      dummy.position.y = y + 0.28;
+      dummy.updateMatrix();
+      low.setMatrixAt(i, dummy.matrix);
       dummy.position.y = y + 0.42;
       dummy.updateMatrix();
-      canopies.setMatrixAt(i, dummy.matrix);
+      mid.setMatrixAt(i, dummy.matrix);
+      dummy.position.y = y + 0.54;
+      dummy.updateMatrix();
+      top.setMatrixAt(i, dummy.matrix);
       i += 1;
     }
   }
 
-  parent.add(trunks, canopies);
-  return [trunks, canopies];
+  parent.add(trunks, low, mid, top);
+  return [trunks, low, mid, top];
 }
 
 function matte(color: string): MeshStandardMaterial {
@@ -232,7 +264,7 @@ function addUnderlay(parent: Group, map: BattleMap): Mesh {
     matte(visualTheme.terrain.earth),
   );
   plane.rotation.x = -Math.PI / 2;
-  plane.position.set((minX + maxX) / 2, -0.04, (minZ + maxZ) / 2);
+  plane.position.set((minX + maxX) / 2, -0.12, (minZ + maxZ) / 2);
   plane.receiveShadow = true;
   parent.add(plane);
   return plane;
