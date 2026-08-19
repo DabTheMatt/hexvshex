@@ -122,7 +122,7 @@ Renderer wizualizuje stan gry, ale nie może definiować zasad gry.
 
 Docelowa struktura:
 
-```text
+```
 src/
   game/
     hex/
@@ -175,11 +175,13 @@ Renderer osobno odwzorowuje taki stan na obiekty Three.js.
 
 ## 5. Siatka hex
 
-Początkowy rozmiar pola bitwy: **40 × 40** hexów.
+Początkowy rozmiar pola bitwy:
+
+40 × 40 hexów
 
 Używamy poprawnego matematycznego systemu współrzędnych hex.
 
-Preferowana reprezentacja: współrzędne axial `(q, r)`.
+Preferowana reprezentacja: współrzędne axial `(q, r)`
 
 ```ts
 interface HexCoord {
@@ -202,7 +204,15 @@ Należy przygotować funkcje dla:
 
 Teren obsługuje kilka dyskretnych poziomów wysokości.
 
-Początkowy zakres: `0`, `1`, `2`, `3`, `4`.
+Początkowy zakres:
+
+```
+0
+1
+2
+3
+4
+```
 
 Logika gry traktuje wysokość jako wartość dyskretną.
 
@@ -227,33 +237,47 @@ Początkowe rodzaje terenu:
 - `WATER`
 - `FORD`
 
-**Pole / trawa** — podstawowy teren.
+### Pole / trawa
+
+Podstawowy teren.
+
+Cechy:
 
 - niski koszt ruchu,
 - otwarta przestrzeń,
 - dobry teren dla kawalerii.
 
-**Las**
+### Las
+
+Cechy:
 
 - wolniejszy ruch,
 - wizualnie reprezentowany przez niewielką liczbę prostych drzew,
 - w przyszłości wpływa na obronę i widoczność.
 
-**Bagno**
+### Bagno
+
+Cechy:
 
 - wysoki koszt ruchu,
 - niekorzystne dla kawalerii,
 - wizualnie płaskie,
 - łatwe do odróżnienia od pola.
 
-**Woda / rzeka**
+### Woda / rzeka
+
+Cechy:
 
 - normalnie nieprzekraczalna,
 - rzeki powinny wizualnie tworzyć ciągłe elementy geograficzne.
 
 Rzeka nie może wyglądać jak przypadkowy ciąg niebieskich hexów.
 
-**Bród** — pozwala jednostkom przekraczać rzekę. Musi być łatwo rozpoznawalny wizualnie.
+### Bród
+
+Pozwala jednostkom przekraczać rzekę.
+
+Musi być łatwo rozpoznawalny wizualnie.
 
 ## 8. Jednostki
 
@@ -266,31 +290,65 @@ Początkowe typy jednostek:
 - `SPEARMEN`
 - `ARCHERS`
 
-**Rycerze piesi** — ciężka piechota, wysoka odporność, silni w walce bezpośredniej, stosunkowo wolni.
+### Rycerze piesi
 
-Identyfikacja wizualna: tarcza, miecz, ciężka sylwetka.
+Rola:
 
-**Rycerze konni** — wysoka mobilność, duża siła ofensywna na otwartym terenie, w przyszłości możliwość szarży.
+- ciężka piechota,
+- wysoka odporność,
+- silni w walce bezpośredniej,
+- stosunkowo wolni.
 
-Identyfikacja wizualna: koń, jeździec, bardzo czytelna sylwetka.
+Identyfikacja wizualna:
 
-**Włócznicy** — piechota defensywna, szczególnie skuteczna przeciw kawalerii.
+- tarcza,
+- miecz,
+- ciężka sylwetka.
 
-Identyfikacja wizualna: długie i dobrze widoczne włócznie.
+### Rycerze konni
 
-**Łucznicy** — atak dystansowy, słabi w walce bezpośredniej.
+Rola:
 
-Identyfikacja wizualna: łuk, lżejsza sylwetka.
+- wysoka mobilność,
+- duża siła ofensywna na otwartym terenie,
+- w przyszłości możliwość szarży.
+
+Identyfikacja wizualna:
+
+- koń,
+- jeździec,
+- bardzo czytelna sylwetka.
+
+### Włócznicy
+
+Rola:
+
+- piechota defensywna,
+- szczególnie skuteczna przeciw kawalerii.
+
+Identyfikacja wizualna:
+
+- długie i dobrze widoczne włócznie.
+
+### Łucznicy
+
+Rola:
+
+- atak dystansowy,
+- słabi w walce bezpośredniej.
+
+Identyfikacja wizualna:
+
+- łuk,
+- lżejsza sylwetka.
 
 ## 9. Reprezentacja oddziałów
 
 W trybie Simple jedna stylizowana figurka może reprezentować cały oddział.
 
-Przykład: 1 rycerz = oddział rycerzy.
+Przykład:
 
-W trybie Detailed ta sama jednostka logiczna może być reprezentowana przez kilka figurek.
-
-```text
+```
 SIMPLE
       ♞
 DETAILED
@@ -304,7 +362,9 @@ Stan i zasady gry pozostają identyczne.
 
 ## 10. Styl wizualny
 
-hexvshex używa stylu: **minimalistyczna, stylizowana makieta taktyczna 3D**.
+hexvshex używa stylu:
+
+**minimalistyczna, stylizowana makieta taktyczna 3D**
 
 Nie dążymy do fotorealizmu.
 
@@ -327,11 +387,15 @@ Rodzaje terenu muszą być rozpoznawalne przede wszystkim przez kolor i formę.
 
 Ogólny kierunek:
 
-- **Pola** — ciepła, stonowana zieleń.
-- **Las** — ciemniejsza, głęboka zieleń.
-- **Bagno** — desaturowana zieleń wpadająca w brąz.
-- **Woda** — stonowany niebieski / niebiesko-szary / delikatny turkus.
-- **Boki elewacji** — kolory ziemi, gliny i skały.
+**Pola** — ciepła, stonowana zieleń.
+
+**Las** — ciemniejsza, głęboka zieleń.
+
+**Bagno** — desaturowana zieleń wpadająca w brąz.
+
+**Woda** — stonowany niebieski / niebiesko-szary / delikatny turkus.
+
+**Boki elewacji** — kolory ziemi, gliny i skały.
 
 Dokładne kolory powinny być zdefiniowane centralnie w konfiguracji motywu wizualnego.
 
@@ -378,7 +442,9 @@ Powinny pozostać proste i czytelne.
 
 Nie rysuj stale mocnych konturów wszystkich hexów.
 
-Stan domyślny: siatka subtelna lub prawie niewidoczna.
+Stan domyślny:
+
+- siatka subtelna lub prawie niewidoczna.
 
 Podczas interakcji:
 
@@ -405,7 +471,7 @@ Przy maksymalnym oddaleniu kamera zapewnia wysoki widok taktyczny, zbliżony do 
 
 Podczas przybliżania kąt patrzenia stopniowo się obniża.
 
-Docelowy kąt przy dużym zbliżeniu: około **40°** nad płaszczyzną poziomą.
+Docelowy kąt przy dużym zbliżeniu: około 40° nad płaszczyzną poziomą.
 
 Nie implementuj dwóch osobnych trybów kąta kamery.
 
@@ -439,16 +505,22 @@ Nie używaj oświetlenia głównie do tworzenia filmowych efektów.
 
 ## 17. Tryb Simple / Detailed
 
-Gra powinna obsługiwać dwa sposoby renderowania: `SIMPLE` i `DETAILED`.
+Gra powinna obsługiwać dwa sposoby renderowania:
+
+- `SIMPLE`
+- `DETAILED`
 
 Należy uwzględnić ten podział w architekturze renderera od początku.
 
 Nie może on wpływać na mechanikę gry.
 
-Przykładowe różnice:
-
-- Simple: jedna figurka oddziału, niewiele drzew, minimalne dekoracje, proste cienie, minimalna geometria.
-- Detailed: mała formacja, kilka drzew, dodatkowa roślinność i bryły, dokładniejsze cienie, nieco bogatsza geometria.
+| Simple | Detailed |
+| --- | --- |
+| jedna figurka oddziału | mała formacja |
+| niewiele drzew | kilka drzew |
+| minimalne dekoracje | dodatkowa roślinność i bryły |
+| proste cienie | dokładniejsze cienie |
+| minimalna geometria | nieco bogatsza geometria |
 
 Tryb Detailed nadal pozostaje minimalistyczny.
 
@@ -485,14 +557,22 @@ Te systemy mogą zostać ocenione później.
 
 Początkowe zależności taktyczne:
 
-- **Rycerze konni** — duża mobilność i potencjał ofensywny na otwartym terenie.
-- **Włócznicy** — silna defensywna odpowiedź na kawalerię.
-- **Rycerze piesi** — silna, uniwersalna jednostka do walki wręcz.
-- **Łucznicy** — atakują z dystansu, ale wymagają ochrony.
+**Rycerze konni** — duża mobilność i potencjał ofensywny na otwartym terenie.
+
+**Włócznicy** — silna defensywna odpowiedź na kawalerię.
+
+**Rycerze piesi** — silna, uniwersalna jednostka do walki wręcz.
+
+**Łucznicy** — atakują z dystansu, ale wymagają ochrony.
 
 Relacje te nie powinny powodować automatycznych zwycięstw.
 
-Znaczenie mają również: teren, pozycja, elewacja, stan oddziału.
+Znaczenie mają również:
+
+- teren,
+- pozycja,
+- elewacja,
+- stan oddziału.
 
 ## 20. Tryb gry
 
@@ -504,7 +584,9 @@ AI nie jest wymagane w pierwszym grywalnym prototypie.
 
 ## 21. Początkowy warunek zwycięstwa
 
-Pierwszy warunek zwycięstwa powinien być prosty: **pokonaj wszystkie oddziały przeciwnika**.
+Pierwszy warunek zwycięstwa powinien być prosty:
+
+**Pokonaj wszystkie oddziały przeciwnika.**
 
 Później możemy dodać bardziej interesujące cele:
 
@@ -522,7 +604,7 @@ Nie próbuj implementować kompletnej architektury całej przyszłej gry z wyprz
 
 Preferowana kolejność:
 
-```text
+```
 pole bitwy 3D
         ↓
 interakcja z hexami
@@ -597,7 +679,9 @@ Tam, gdzie ma to sens, rozważ:
 - object pooling,
 - proste strategie LOD.
 
-Jednocześnie: nie optymalizuj przedwcześnie bez pomiarów.
+Jednocześnie:
+
+Nie optymalizuj przedwcześnie bez pomiarów.
 
 Najpierw kod powinien być prosty i zrozumiały.
 
@@ -607,7 +691,25 @@ Definicje jednostek i terenu powinny być w miarę możliwości data-driven.
 
 Unikaj rozbudowanych hierarchii klas dla każdego typu jednostki.
 
-Preferuj `Unit` + `UnitDefinition` zamiast hierarchii `Knight` / `MountedKnight` / `Spearman` / `Archer`, chyba że późniejsze zachowanie jednostek rzeczywiście wymaga specjalizacji.
+Preferuj:
+
+```
+Unit
++
+UnitDefinition
+```
+
+zamiast:
+
+```
+Unit
+  ├── Knight
+  ├── MountedKnight
+  ├── Spearman
+  └── Archer
+```
+
+chyba że późniejsze zachowanie jednostek rzeczywiście wymaga specjalizacji.
 
 ## 26. Testy
 
@@ -625,8 +727,10 @@ Renderer na początku nie wymaga rozbudowanych testów automatycznych.
 
 ## 27. Zasady jakości kodu
 
-- ścisłe typowanie TypeScript,
-- małe, wyspecjalizowane moduły,
+Cursor powinien:
+
+- używać ścisłego typowania TypeScript,
+- preferować małe, wyspecjalizowane moduły,
 - unikać `any`,
 - unikać niepotrzebnych abstrakcji,
 - unikać ogromnych klas typu Manager,
@@ -681,7 +785,9 @@ Tożsamość powinna wynikać z połączenia:
 - płynnej kamery taktycznej,
 - mocnej hierarchii informacji.
 
-Pole bitwy powinno sprawiać wrażenie żywej, minimalistycznej średniowiecznej mapy taktycznej zbudowanej na niewidocznej siatce hex.
+Pole bitwy powinno sprawiać wrażenie:
+
+żywej, minimalistycznej średniowiecznej mapy taktycznej zbudowanej na niewidocznej siatce hex.
 
 Nie realistycznego pola bitwy.
 

@@ -6,6 +6,28 @@ Minimalistyczna, turowa gra taktyczna 3D na siatce heksagonalnej. Pierwszy setti
 
 Kanoniczna wizja i zasady projektu: [PROJECT.md](PROJECT.md).
 
+## Uruchomienie lokalnie
+
+```bash
+npm install
+npm test
+npm run dev
+```
+
+## GitHub Pages
+
+Po wypchnięciu `main` workflow **GitHub Pages** buduje `dist` i publikuje prototyp.
+
+1. Wejdź w repozytorium: [DabTheMatt/hexvshex](https://github.com/DabTheMatt/hexvshex).
+2. **Settings → Pages**.
+3. W **Build and deployment → Source** wybierz **GitHub Actions** (nie „Deploy from a branch”).
+4. Poczekaj, aż workflow na `main` zakończy się na zielono (**Actions**).
+5. Prototyp będzie pod:
+
+`https://dabthematt.github.io/hexvshex/`
+
+Jeśli dostaniesz 404, Source nadal jest ustawione na branch albo `base` w Vite nie zgadza się z nazwą repo.
+
 ## Stack (docelowy)
 
 TypeScript, Vite, Three.js, Vitest, HTML/CSS. Deploy: GitHub Pages. Gra działa całkowicie po stronie klienta.
